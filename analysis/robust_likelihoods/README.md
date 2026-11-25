@@ -1,9 +1,7 @@
 # Robust likelihood experiment for six-class HAR
 
-This is an **exploratory supplementary-classification experiment**. Per
-`CODEX.md`, the project's primary deliverable remains continuous transition
-detection on ordered raw streams; six-class accuracy is not a substitute for
-event recall, false alarms per minute, or detection delay.
+This is a supplementary classification experiment: it compares Gaussian,
+Student-t, and Laplace class likelihoods for six-class window recognition.
 
 ## Question and candidates
 
@@ -141,12 +139,5 @@ must be reported at matched false alarms per minute.
 
 ```bash
 python3 analysis/compare_robust_likelihoods.py --dataset all
-python3 glrt/robust_six_class_glrt.py --dataset all
 python3 -m unittest discover -v
 ```
-
-## Methodological tooling reference
-
-Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026).
-*Scientific Agent Skills: A Library of Procedural Knowledge for Research
-Agents*. arXiv:2609.00065. https://doi.org/10.48550/arXiv.2609.00065

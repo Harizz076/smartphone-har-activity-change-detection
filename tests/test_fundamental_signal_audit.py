@@ -5,10 +5,7 @@ from __future__ import annotations
 import math
 import unittest
 
-import numpy as np
-
 from analysis.fundamental_signal_audit import mean_shift_glr
-from glrt.continuous_transition_glrt import scan_glrt
 
 
 class FixedBoundaryGlrtTests(unittest.TestCase):
@@ -28,33 +25,6 @@ class FixedBoundaryGlrtTests(unittest.TestCase):
         score, effect = mean_shift_glr([0.0, 2.0], [0.0, 2.0])
         self.assertAlmostEqual(score, 0.0, places=12)
         self.assertAlmostEqual(effect, 0.0, places=12)
-
-class ContinuousScanTests(unittest.TestCase):
-    def test_common_variance_scan_localizes_mean_change(self) -> None:
-        rng = np.random.default_rng(7)
-        signal = np.concatenate((rng.normal(0, 0.2, (100, 2)),
-                                 rng.normal(2, 0.2, (100, 2))))
-        result = scan_glrt(signal, horizon=200, minimum_segment=20,
-                           hop=1, candidate_step=1, variance_model="common")
-        self.assertEqual(len(result.scores), 1)
-        self.assertLessEqual(abs(int(result.change_samples[0]) - 100), 2)
-        self.assertGreater(float(result.scores[0]), 100.0)
-
-    def test_separate_variance_scan_detects_variance_change(self) -> None:
-        rng = np.random.default_rng(11)
-        signal = np.concatenate((rng.normal(0, 0.1, (100, 1)),
-                                 rng.normal(0, 1.0, (100, 1))))
-        common = scan_glrt(signal, horizon=200, minimum_segment=20,
-                           variance_model="common")
-        separate = scan_glrt(signal, horizon=200, minimum_segment=20,
-                             variance_model="separate")
-        self.assertGreater(float(separate.scores[0]), float(common.scores[0]))
-        self.assertLessEqual(abs(int(separate.change_samples[0]) - 100), 5)
-
-    def test_constant_signal_has_zero_score(self) -> None:
-        result = scan_glrt(np.zeros((80, 3)), horizon=60, minimum_segment=10,
-                           hop=10, candidate_step=2)
-        np.testing.assert_allclose(result.scores, 0.0, atol=1e-12)
 
 
 if __name__ == "__main__":

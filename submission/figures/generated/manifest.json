@@ -2,20 +2,17 @@
   "palette": {
     "blue": "#195AA6",
     "red": "#BE1E2D",
-    "gray": "#C7C9CC",
-    "magenta": "#D87CE6"
+    "gray": "#C7C9CC"
   },
   "outputs": [
-    "raw_signal_examples",
-    "performance_overview",
+    "gyro_recall_change",
     "confusion_matrices",
-    "subject_variation",
-    "confidence_coverage",
-    "rda_heatmaps"
+    "hapt_operating_curves",
+    "hapt_example_trace"
   ],
   "formats": [
     "pdf",
     "png"
   ],
-  "notes": "All figures use held-out results already stored in the repository. Bars start at zero. Confusion matrices are normalized within true class. Subject is the unit in the paired WISDM plot."
+  "notes": "All figures use held-out results stored in the repository. Confusion matrices are normalized within true class. The HAPT example trace reads raw recordings from Datasets/UCI_HAPT."
 }

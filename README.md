@@ -1,48 +1,102 @@
-# Smartphone HAR Activity Change Detection
+# Smartphone Activity Change Detection and Recognition with GLRT
 
-An implementation and experimental workspace for smartphone human-activity
-recognition (HAR) and activity-change detection, using the UCI HAR and WISDM
-datasets. The project will compare simple threshold-based detectors with a
-Generalized Likelihood Ratio (GLR) detector.
+SDET course project, Team EstiMators.
 
-The project calculates a per-window tri-axial accelerometer-variance feature,
-fits thresholds using training data, and reports held-out activity-recognition
-results. The `baseline/` directory contains the variance-threshold baselines;
-the top-level `glrt/` directory contains one-class GLRT detectors and the
-six-class Gaussian GLRT classifier.
+We use generalized likelihood-ratio tests (GLRTs) for two tasks on smartphone
+inertial data:
 
-## Run
+1. **Activity recognition**: classify a short window into one of several
+   activities with one regularized Gaussian density per activity.
+2. **Change detection**: detect when the activity changes in a continuous
+   recording with a mean-shift scan GLR, compared against two threshold
+   baselines.
 
-```bash
-python3 baseline/variance_threshold_baseline.py
-python3 baseline/wisdm_variance_threshold_baseline.py
-python3 glrt/windowed_scalar_glrt.py --dataset all
-python3 glrt/sequential_scalar_glrt.py
-python3 glrt/six_class_glrt.py --dataset all
-python3 analysis/optimize_six_class_glrt.py --dataset all
-python3 analysis/compare_robust_likelihoods.py --dataset all
-python3 glrt/robust_six_class_glrt.py --dataset all
-python3 glrt/improved_six_class_glrt.py --dataset all
-python3 analysis/evaluate_rda_glrt.py --dataset all
-python3 analysis/evaluate_gravity_features.py --dataset all
+The final report and slides are in [`submission/`](submission/).
+
+## Main results
+
+All results are on subjects held out from training.
+
+| Task | Dataset | Result |
+|---|---|---|
+| Recognition, 6 classes | UCI HAR | 94.0% accuracy with accelerometer + per-axis gyroscope features (87.9% without gyroscope) |
+| Recognition, 6 classes | WISDM v1.1 | 82.6% with gravity-aligned accelerometer features and RDA (no gyroscope available) |
+| Recognition, 5 classes | WISDM 507 | 90.7% with gravity-aligned accelerometer + gyroscope features |
+| Change detection | UCI HAPT | GLR detects 95.8% of 216 transitions at 0.49 false alarms per minute (F1 0.90); a fixed two-block test reaches F1 0.88 |
+
+The gyroscope gives the largest improvement in both tasks. Which gyroscope
+features help depends on phone placement: per-axis features for a phone fixed
+at the waist, gravity-aligned features for a phone in a pocket.
+
+## Repository layout
+
+```text
+glrt/          library: loaders, features, classifiers, change detectors
+baseline/      variance-threshold baselines and their reports
+analysis/      experiment scripts; each output folder has its own README
+tests/         unit tests
+submission/    report, slides, and the figure script
+Datasets/      UCI HAR and WISDM v1.1 (UCI HAPT and WISDM 507 are downloaded separately)
+IEEE_Conference_Template/IEEEtran.cls   LaTeX class for the report
 ```
 
-No third-party Python packages are needed. See `baseline/BASELINE_REPORT.md`
-and `baseline/WISDM_BASELINE_REPORT.md` for the variance-threshold protocols.
-See `glrt/WINDOWED_SCALAR_GLRT_REPORT.md` and
-`glrt/SEQUENTIAL_SCALAR_GLRT_REPORT.md` for the one-class detectors, and
-`glrt/SIX_CLASS_GLRT_REPORT.md` for six-class classification.
-The exhaustive subject-disjoint model search, plots, and statistical audit are
-documented in `analysis/six_class_optimization/README.md`.
-The Gaussian/Student-t/Laplace comparison is documented in
-`analysis/robust_likelihoods/README.md`.
-The literature-driven RDA and gravity-aligned feature experiments are under
-`analysis/rda_glrt/` and `analysis/gravity_features/`.
+Experiment write-ups:
 
-## Datasets
+| Folder | Contents |
+|---|---|
+| `analysis/hapt_transitions/` | Change detection on continuous UCI HAPT recordings |
+| `analysis/gyro_features/` | Gyroscope features on UCI HAR and WISDM 507 |
+| `analysis/six_class_optimization/` | Feature set and covariance search for the Gaussian classifier |
+| `analysis/robust_likelihoods/` | Gaussian vs Student-t vs Laplace class likelihoods |
+| `analysis/rda_glrt/`, `analysis/gravity_features/` | RDA and gravity-aligned features |
+| `analysis/fundamental_signal_audit/` | Timestamp and boundary audit showing WISDM v1.1 cannot support transition detection |
+| `baseline/` | Variance-threshold baselines for UCI HAR and WISDM v1.1 |
 
-- UCI Human Activity Recognition Using Smartphones Dataset
-- WISDM Activity Recognition Dataset v1.1
+## Setup
 
-Please consult the license and citation notices included with each dataset
-before redistributing or using them in academic work.
+Python 3.11 or newer with NumPy. The figure script also needs Matplotlib.
+
+UCI HAR and WISDM v1.1 are included under `Datasets/`. Download the other two
+from the UCI repository and unzip them as follows (both are git-ignored):
+
+| Dataset | Source | Location |
+|---|---|---|
+| UCI HAPT | https://archive.ics.uci.edu/dataset/341 | `Datasets/UCI_HAPT/` (containing `RawData/`) |
+| WISDM 507 | https://archive.ics.uci.edu/dataset/507 | `Datasets/WISDM_507/wisdm+smartphone+and+smartwatch+activity+and+biometrics+dataset/wisdm-dataset/` |
+
+## Reproduce
+
+Run from the repository root.
+
+```bash
+python3 -m unittest discover -s tests                 # unit tests
+
+# Recognition
+python3 baseline/variance_threshold_baseline.py
+python3 baseline/wisdm_variance_threshold_baseline.py
+python3 analysis/optimize_six_class_glrt.py --dataset all
+python3 analysis/compare_robust_likelihoods.py --dataset all
+python3 analysis/evaluate_rda_glrt.py --dataset all
+python3 analysis/evaluate_gravity_features.py --dataset all
+python3 glrt/improved_six_class_glrt.py --dataset all
+python3 analysis/evaluate_gyro_features.py            # UCI HAR, about 14 min
+python3 analysis/evaluate_wisdm507_gyro.py            # WISDM 507, about 6 min
+
+# Change detection
+python3 analysis/evaluate_hapt_transitions.py         # about 20 s
+
+# Data audit
+python3 analysis/fundamental_signal_audit.py
+```
+
+Figures, report, and slides: see [`submission/README.md`](submission/README.md).
+
+## Datasets and licences
+
+- UCI Human Activity Recognition Using Smartphones (UCI 240)
+- UCI Smartphone-Based Recognition of Human Activities and Postural Transitions (UCI 341)
+- WISDM Activity Prediction v1.1
+- WISDM Smartphone and Smartwatch Activity and Biometrics Dataset (UCI 507)
+
+Consult the licence and citation notice of each dataset before redistributing
+or using it in published work.

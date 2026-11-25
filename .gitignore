@@ -11,3 +11,19 @@ __pycache__/
 *.out
 *.snm
 *.toc
+
+# WISDM 507 (UCI dataset 507) is 1.2 GB unpacked; download it from
+# https://archive.ics.uci.edu/dataset/507 into Datasets/WISDM_507/
+Datasets/WISDM_507/
+# UCI HAPT (UCI dataset 341); download from https://archive.ics.uci.edu/dataset/341
+Datasets/UCI_HAPT/
+
+# Reference material kept locally, not part of the submission
+Steven M. Kay - Fundamentals of Statistical Signal Processing, Volume II.pdf
+IEEE_Conference_Template/IEEEtran_HOWTO.pdf
+IEEE_Conference_Template/conference_101719.*
+IEEE_Conference_Template/fig1.png
+
+# Local project notes, not part of the submission
+CODEX.md
+context.md
