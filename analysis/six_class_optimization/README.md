@@ -82,9 +82,3 @@ python3 analysis/optimize_six_class_glrt.py --dataset all
 
 The runner uses only the Python standard library. SVG rendering is optional
 and was performed with `rsvg-convert` for visual QA.
-
-## Methodological tooling reference
-
-Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026).
-*Scientific Agent Skills: A Library of Procedural Knowledge for Research
-Agents*. arXiv:2609.00065. https://doi.org/10.48550/arXiv.2609.00065

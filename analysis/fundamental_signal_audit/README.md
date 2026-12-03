@@ -24,7 +24,7 @@ input files and writes only derived aggregate results and plots.
 ## What the WISDM file actually is
 
 The local file is **WISDM Activity Prediction v1.1**, not the newer WISDM UCI
-ID 507 dataset described in `CODEX.md`. It has accelerometer x/y/z only—no
+ID 507 dataset (used separately in `analysis/gyro_features/`). It has accelerometer x/y/z only—no
 gyroscope—and six activities for 36 masked users.
 
 Measured from the local file:
@@ -105,31 +105,15 @@ this audit the supplied label locates the split only for diagnosis. A deployable
 detector must scan candidate split points without labels, maximize the score,
 and calibrate the resulting maximum on validation streams.
 
-## What this changes from the previous analysis
+## What this audit established
 
-The earlier `analysis/plots` work remains useful for showing representative
-packaged UCI HAR windows, feature correlation, one valid WISDM boundary, and
-strong autocorrelation caused by overlapping windows. This audit adds the
-checks that were missing:
-
-- it distinguishes continuous boundaries from gaps;
+- it distinguishes continuous boundaries from recording gaps;
 - it reports timestamp failures and usable-event coverage;
 - it plots several admissible raw neighborhoods;
 - it tests several window sizes with the actual GLRT-scale statistic; and
-- it explicitly identifies WISDM v1.1 as accelerometer-only secondary data.
+- it identifies WISDM v1.1 as accelerometer-only secondary data.
 
-Because this repository intentionally retains only its original UCI HAR and
-WISDM datasets, the continuous detector remains a tested generic algorithm.
-WISDM's recording gaps prevent a broad event-level transition benchmark, and
-the packaged UCI HAR windows must not be stitched into a false continuous
-stream. This limitation is preferable to reporting an invalid transition
-evaluation.
-
-## Method support
-
-The audit and figure checks used the local *Exploratory Data Analysis* and
-*Scientific Visualization* procedural skills. Reference:
-
-Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026).
-Scientific Agent Skills: A Library of Procedural Knowledge for Research Agents.
-*arXiv:2609.00065*. https://doi.org/10.48550/arXiv.2609.00065
+WISDM's recording gaps prevent an event-level transition benchmark, and the
+packaged UCI HAR windows must not be stitched into a false continuous stream.
+Transition detection is therefore evaluated on the continuous UCI HAPT
+recordings instead; see `analysis/hapt_transitions/README.md`.

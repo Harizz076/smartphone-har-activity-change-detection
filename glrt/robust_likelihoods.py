@@ -1,10 +1,8 @@
 #!/usr/bin/env python3
 """Robust class-conditional likelihoods for supplementary HAR classification.
 
-The primary project task remains continuous change detection (see CODEX.md).
-These models are a separate six-class classification experiment comparing the
-Gaussian plug-in GLRT with multivariate Student-t and independent Laplace
-likelihoods.
+These models compare the Gaussian plug-in GLRT with multivariate Student-t
+and independent Laplace class likelihoods for six-class window recognition.
 """
 from __future__ import annotations
 

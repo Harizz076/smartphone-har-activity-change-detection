@@ -4,13 +4,12 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{microtype}
-\usepackage{url}
+\usepackage{xurl}
 \usepackage{xcolor}
 \usepackage{balance}
 
 \graphicspath{{../figures/generated/}}
-\definecolor{signatureblue}{HTML}{195AA6}
-\definecolor{signaturered}{HTML}{BE1E2D}
+\raggedbottom
 \newcommand{\authorrow}[1]{\hbox to 0.45\textwidth{\hfil\rule[-0.8ex]{0pt}{2.8ex}#1\hfil}}
 \newcommand{\authorcell}[2]{\vtop{%
 \authorrow{#1}%
@@ -18,221 +17,296 @@
 \authorrow{\normalfont\normalsize Hyderabad, India}%
 \authorrow{\normalfont\normalsize #2}}}
 
-\title{Subject-Independent Smartphone Activity Recognition\\
-with Regularized Generalized Likelihood Ratios}
+\title{Smartphone Activity Change Detection and Recognition with Generalized Likelihood Ratios}
 
 \author{\IEEEauthorblockN{\vbox{%
 \hbox to 0.94\textwidth{%
-\authorcell{1\textsuperscript{st} Shaikh Haris Jamal}{shaikh.jamal@research.iiit.ac.in}\hfil
-\authorcell{2\textsuperscript{nd} Snehil Sanjog}{snehil.sanjog@students.iiit.ac.in}}%
+\authorcell{Shaikh Haris Jamal}{shaikh.jamal@research.iiit.ac.in}\hfil
+\authorcell{Snehil Sanjog}{snehil.sanjog@students.iiit.ac.in}}%
 \vskip 1.0em
 \hbox to 0.94\textwidth{%
-\authorcell{3\textsuperscript{rd} Deepak Pandey}{deepak.pandey@students.iiit.ac.in}\hfil
-\authorcell{4\textsuperscript{th} Jay Daulatkar}{jay.daulatkar@students.iiit.ac.in}}}}}
+\authorcell{Deepak Pandey}{deepak.pandey@students.iiit.ac.in}\hfil
+\authorcell{Jay Daulatkar}{jay.daulatkar@students.iiit.ac.in}}}}}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-This work studies whether a compact, interpretable generalized likelihood-ratio test (GLRT) can distinguish six human activities from smartphone accelerometer windows. The classifier fits one regularized multivariate density per activity and assigns a window to the class with the largest fitted likelihood. Its winning-to-runner-up likelihood ratio also supplies a confidence margin. We evaluate the method with subject-independent partitions of UCI HAR and WISDM, so no person appears in both training and test data. A single variance statistic, which was adequate for motion versus stillness, fails to represent the six-class problem. A 15-feature Gaussian GLRT reaches 87.9\% accuracy on UCI HAR and 78.8\% on WISDM. Heavy-tailed Student-$t$ likelihoods provide only small gains. Gravity-aligned motion features combined with regularized discriminant analysis raise WISDM accuracy to 82.6\%, but reduce UCI HAR accuracy by 0.2 percentage points. We therefore retain different training-selected configurations for the two datasets. The confusion structure shows that the remaining problem is not generic motion detection: it is separating similar postures and stair directions under subject and phone-orientation variation.
+We study two uses of generalized likelihood-ratio tests (GLRTs) on smartphone inertial data: recognizing the activity in a short window, and detecting the moment a person's activity changes. For recognition, a regularized Gaussian density per activity, augmented with gyroscope features, reaches 94.0\% on UCI HAR. Which gyroscope features help depends on where the phone is carried: per-axis features work for a waist-mounted phone and fail for a pocketed one, where only rotation measured relative to gravity transfers between people. For change detection we scan a trailing horizon for a shift in the mean of a small feature vector, following Kay's unknown-change-time test, and evaluate it on continuous UCI HAPT recordings from held-out subjects. With accelerometer and gyroscope features it detects 96\% of labelled transitions at about one false alarm every two minutes. Most of that performance comes from the gyroscope, which lets the detector tell a real transition from a slow posture adjustment. The GLR's search over the change point adds little over a fixed-split test, because a fixed split sliding along the stream already searches in time, and in causal use the GLR's estimate of the change point is no better.
 \end{abstract}
 
 \begin{IEEEkeywords}
-human activity recognition, generalized likelihood-ratio test, accelerometer, regularized discriminant analysis, subject-independent evaluation
+activity recognition, change detection, generalized likelihood-ratio test, inertial sensors, gyroscope, subject-independent evaluation
 \end{IEEEkeywords}
 
 \section{Introduction}
-Smartphone activity recognition is often presented as a generic classification problem. That description hides two distinct questions. Detecting whether a person is moving can be done with a scalar such as acceleration variance. Distinguishing walking, jogging, stair direction, sitting, standing, and laying requires the joint structure of posture, motion intensity, periodicity, and orientation. A detector designed for the first question can score well while answering the second poorly.
+A phone carried on the body records how its wearer moves, and two questions about that record are useful in practice. One is \emph{what} the wearer is doing in a given stretch of time. The other is \emph{when} the wearer's activity changes: a fall detector, a rehabilitation monitor, or a context-aware app needs to know that someone has just stood up or started climbing stairs. The first is a classification problem on windows; the second is a change-detection problem on a continuous stream. Both can be written as tests between statistical models of the sensor data, which makes the generalized likelihood-ratio test (GLRT) a natural common tool \cite{kay}.
 
-We develop the classifier from the likelihood model upward. Each sensor window is summarized by a small feature vector. Each activity defines a composite hypothesis whose mean and covariance are estimated from training subjects. Classification selects the hypothesis with the greatest fitted likelihood. The likelihood ratio between the best two hypotheses quantifies how strongly the chosen label is preferred. This construction remains a GLRT because the nuisance parameters of every hypothesis are fitted rather than known in advance \cite{kay}.
+The GLRT has two attractions here. It is derived rather than learned, so its assumptions are explicit and can be checked against the data; and for change detection it estimates where a change happened as well as whether it happened. We test whether these advantages hold on real recordings, and what limits performance where they do not.
 
-We test four concrete claims under subject-independent evaluation: whether one variance statistic can support six classes, whether a multivariate Gaussian model is sufficient, whether heavy tails help, and whether gravity-aligned features reduce orientation variability. A candidate is retained only when its training-selected improvement transfers to held-out subjects. That rule leads to different final representations for the two datasets.
+We ask four questions. How far can a Gaussian likelihood classifier go on standard recognition benchmarks, and where does it fail? Does the gyroscope help, given that most smartphone activity work uses only the accelerometer? Does the way the phone is carried change which features should be used? And can a mean-shift GLR detect activity transitions in continuous recordings, and how does it compare with simpler threshold tests at the same false-alarm rate?
 
-The complete implementation, experiment scripts, saved predictions, and figure-generation code are available at \url{https://github.com/Harizz076/smartphone-har-activity-change-detection}.
+The implementation, saved predictions, and figure code are available at \url{https://github.com/Harizz076/smartphone-har-activity-change-detection}.
 
-\section{Background and Related Work}
-UCI HAR contains waist-mounted smartphone inertial recordings from 30 volunteers performing six activities \cite{anguita,uci}. Its published processing separates body and gravity acceleration and uses time- and frequency-domain summaries. WISDM contains phone accelerometer recordings from 36 participants in less controlled conditions, with six labels including jogging and stair use \cite{kwapisz}. These datasets serve different purposes here. UCI HAR tests a fixed-placement setting with a standard subject split. WISDM tests greater person and phone-placement variation.
+\section{Background}
+For a composite hypothesis test, the GLRT replaces each unknown parameter by its maximum-likelihood estimate under each hypothesis and compares the maximized likelihoods \cite{kay}. For an abrupt change in the mean of Gaussian data at an unknown time, this gives a statistic that compares the sample means before and after each candidate split, normalized by their variance, and takes the largest value over splits (Eq.~12.11 in \cite{kay}). Kay points out that the usual large-sample result, a chi-square null distribution for $2\log\Lambda$, does not hold once the change time is maximized over. Any threshold therefore has to be calibrated on data. Online multichannel versions of the test have been developed for sensor networks \cite{xie,chen}.
 
-A likelihood-ratio test compares how well competing hypotheses explain an observation. When parameters are unknown, the GLRT substitutes their maximum-likelihood estimates \cite{kay}. With more than two activities, the same principle yields one fitted score per class. The winning score gives the label; the ratio between the first and second scores gives a local measure of ambiguity.
+For Gaussian classifiers, regularized discriminant analysis (RDA) controls the variance of covariance estimates by blending class-specific, pooled, and spherical models \cite{friedman}, and multivariate Student-$t$ densities offer robustness to heavy tails \cite{liurubin}. When phone orientation varies between users, expressing acceleration relative to gravity removes part of that variation \cite{guo}.
 
-Full class-specific covariance matrices can be noisy. Friedman's regularized discriminant analysis (RDA) interpolates between class-specific, pooled, and spherical covariance estimates using two parameters selected by cross-validation \cite{friedman}. A multivariate Student-$t$ density is a useful rival when Gaussian tails are too light \cite{liurubin}. Orientation-independent HAR methods additionally motivate decomposing acceleration into components parallel and perpendicular to gravity \cite{guo}. These ideas are tested separately so that a gain can be traced to its source.
-
-Online change detection is related but not identical to window classification. Sequential GLRT methods accumulate evidence across time and can combine evidence from several channels \cite{xie,chen}. The packaged UCI HAR data contain shuffled, presegmented windows. WISDM contains activity runs, but gaps and sparse transitions do not support a broad event-timing benchmark. We therefore report six-class window recognition and do not claim a continuous detection score from an artificial stream.
-
-\section{Methodology}
-\subsection{Window representation}
-For an acceleration window $A=[a_1,\ldots,a_n]$, $a_i\in\mathbb{R}^3$, the original representation contains 15 features: axis means, log variances, pairwise correlations, log jerk energies, dominant frequency, spectral entropy, and log band power. The logarithm compresses positive energy statistics whose raw distributions are strongly right-skewed. This reduces the influence of a few unusually energetic windows and makes a symmetric density a more credible approximation.
-
-The WISDM candidate appends nine orientation-aware features. Let
-\begin{equation}
-    \hat g=\frac{\bar a}{\lVert\bar a\rVert_2},\qquad
-    v_i=a_i^\top\hat g,\qquad
-    h_i=\lVert a_i-v_i\hat g\rVert_2 .
-\end{equation}
-Here $v_i$ is acceleration along the estimated gravity direction and $h_i$ is horizontal magnitude. Their power, jerk, and spectral summaries describe motion in a window-specific frame. The original axis features are retained because their means carry posture information when placement is controlled.
-
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=\textwidth]{raw_signal_examples.pdf}
-    \caption{Representative held-out UCI HAR windows. Dynamic classes show periodic, multi-axis structure; static classes differ mainly in the gravity projection. A scalar energy statistic discards both patterns. Each window spans 2.56~s at 50~Hz.}
-    \label{fig:raw}
-\end{figure*}
-
-\subsection{Six-class Gaussian GLRT}
-After feature-wise standardization using training data, let $x\in\mathbb{R}^p$ be a test vector. For activity $k$, the hypothesis is
-\begin{equation}
-    \mathcal H_k:x\sim\mathcal N(\mu_k,\Sigma_k),\quad k=1,\ldots,6.
-\end{equation}
-The fitted log-likelihood, omitting constants shared by all classes, is
-\begin{equation}
- \ell_k(x)=-\frac{1}{2}\left[
- \log|\widehat\Sigma_k|+
- (x-\widehat\mu_k)^\top\widehat\Sigma_k^{-1}(x-\widehat\mu_k)
- \right].
- \label{eq:likelihood}
-\end{equation}
-Equal class priors are used. Thus $\hat y=\arg\max_k\ell_k(x)$. If $k_1$ and $k_2$ are the first- and second-ranked classes, the reported margin is
-\begin{equation}
- G(x)=2\log\frac{\max_{\theta_{k_1}}p(x\mid\mathcal H_{k_1},\theta_{k_1})}
- {\max_{\theta_{k_2}}p(x\mid\mathcal H_{k_2},\theta_{k_2})}
- =2[\ell_{k_1}(x)-\ell_{k_2}(x)].
- \label{eq:glr}
-\end{equation}
-The factor two is conventional and preserves the decision ordering. A threshold on $G$ can reject uncertain windows, but no rejection threshold is tuned for the primary results.
-
-\subsection{Covariance regularization and heavy-tailed rival}
-For class scatter $S_k$, pooled within-class scatter $S$, class weight $W_k$, and total weight $W$, RDA first mixes class and pooled estimates:
-\begin{align}
- S_k(\lambda)&=(1-\lambda)S_k+\lambda S,\\
- W_k(\lambda)&=(1-\lambda)W_k+\lambda W,\\
- \widetilde\Sigma_k(\lambda)&=S_k(\lambda)/W_k(\lambda).
-\end{align}
-It then shrinks the eigenvalues toward their mean:
-\begin{equation}
- \widehat\Sigma_k=(1-\gamma)\widetilde\Sigma_k+
- \gamma\frac{\operatorname{tr}(\widetilde\Sigma_k)}{p}I+10^{-6}I.
- \label{eq:rda}
-\end{equation}
-$\lambda=0$ preserves class-specific geometry; $\lambda=1$ uses a pooled covariance. $\gamma=1$ produces a spherical estimate. Both are chosen using training subjects only. We also replace the Gaussian density with a multivariate Student-$t$ density as a heavy-tailed sensitivity analysis. Its degrees of freedom and covariance regularization are selected by the same training-fold protocol.
-
-\section{Experimental Setup}
-Table~\ref{tab:data} summarizes the evaluation. UCI HAR uses its published subject-independent partition. WISDM subjects are divided once into 24 training and 12 test participants; the test identities remain fixed across models. Its raw stream is split within each uninterrupted subject-activity run into non-overlapping 200-sample windows, corresponding to 10~s at 20~Hz. Incomplete tails are discarded. No window from a test subject is used for standardization, feature selection, covariance fitting, or hyperparameter selection.
+\section{Related Work}
+Most published work on these datasets treats activity recognition as window classification and optimizes accuracy. Table~\ref{tab:related} collects representative results next to ours.
 
 \begin{table}[t]
-\caption{Subject-independent datasets and windows}
+\caption{Reported recognition accuracy on the same datasets}
+\label{tab:related}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llrr}
+\toprule
+Work & Method & UCI HAR & WISDM \\
+\midrule
+Anguita et al. \cite{anguita} & SVM, 561 features & 96.0 & -- \\
+Kwapisz et al. \cite{kwapisz} & Multilayer perceptron & -- & 91.7 \\
+Ronao and Cho \cite{ronao} & CNN & 95.8 & -- \\
+Ignatov \cite{ignatov} & CNN + statistics & -- & 93.3 \\
+Xia et al. \cite{xia} & LSTM-CNN & 95.8 & 95.9 \\
+\midrule
+This work & Gaussian GLRT, 27 features & 94.0 & 82.6 \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\footnotesize Percent, as reported by each work. Only Anguita et al. and this work are known to use the same subject-disjoint UCI HAR split; Kwapisz et al. use ten-fold cross-validation over windows pooled across users.
+\end{table}
+
+The original UCI HAR paper set the reference point with a multiclass support vector machine on 561 hand-engineered features \cite{anguita}. Deep networks that learn features from the raw signals, a one-dimensional convolutional network \cite{ronao} and a combined LSTM and convolutional network \cite{xia}, have since matched it. On WISDM, the dataset's authors found a multilayer perceptron best among decision trees, logistic regression, and neural networks \cite{kwapisz}, and later convolutional and recurrent models report higher accuracy \cite{ignatov,xia}.
+
+On UCI HAR the comparison with our results is fair, because the official split keeps test subjects out of training. Our Gaussian model comes within about two points of the best reported results with 27 features that each have a physical meaning, an explicit likelihood for every class, and no learned feature extractor. On WISDM the gap is much larger, but the numbers measure different things. Kwapisz et al. use ten-fold cross-validation over windows, so windows from the same person appear in both training and test data, and consecutive windows from one person are very similar. Predicting for someone the model has never seen is harder, and our per-subject results show how much harder: held-out WISDM users range from 35\% to 99\% accuracy. The stair problem, however, is common to both. Even with users mixed across folds, Kwapisz et al. recognize fewer than two thirds of upstairs windows and fewer than half of downstairs windows.
+
+Change detection on these datasets has received less attention. Transition-aware recognition on HAPT treats the six postural transitions as additional classes for a window classifier and filters the predicted sequence \cite{reyes2016}. That measures whether transition windows are labelled correctly, not when a change is detected or how many false alarms occur per minute, so no published result is directly comparable with our event-level evaluation.
+
+\section{Data}
+Table~\ref{tab:data} lists the datasets.
+
+\begin{table}[t]
+\caption{Datasets and subject-disjoint splits}
 \label{tab:data}
 \centering
-\begin{tabular}{lrrrcc}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{llllr}
 \toprule
-Dataset & Hz & Length & Features & Train & Test \\
+Dataset & Task & Sensors & Phone & Subjects \\
 \midrule
-UCI HAR & 50 & 128 & 15 & 7,352 & 2,947 \\
-WISDM & 20 & 200 & 24 & 3,597 & 1,628 \\
+UCI HAR & 6 activities & acc + gyro & waist & 21 / 9 \\
+WISDM v1.1 & 6 activities & acc & pocket & 24 / 12 \\
+WISDM 507 & 5 activities & acc + gyro & pocket & 34 / 17 \\
+UCI HAPT & transitions & acc + gyro & waist & 21 / 9 \\
 \bottomrule
 \end{tabular}
-\vspace{2pt}
-\footnotesize UCI uses 21 training and 9 test subjects; WISDM uses 24 and 12.
+\par\vspace{3pt}
+\footnotesize Subjects are listed as training / test. UCI HAR uses 2.56~s windows; both WISDM sets use 10~s windows; HAPT has 723 labelled events.
 \end{table}
 
-Model selection maximizes balanced accuracy over subject-disjoint training folds. This objective prevents common activities from determining every choice. Final reporting includes ordinary accuracy, balanced accuracy, macro F1, per-class recall, and the confusion matrix. Values are rounded to one decimal percentage point because finer precision is not operationally meaningful for these fixed cohorts.
+\textit{UCI HAR} \cite{uci} contains recordings from 30 subjects with a phone strapped to the waist, cut into 2.56~s windows with activity labels. The windows cannot be stitched into a stream, so it is used only for recognition. It records the gyroscope, and because the phone is strapped on, its axes point the same way for every subject.
 
-The variance baseline uses the earlier scalar motion statistic. The Gaussian GLRT uses the 15-feature representation. The Student-$t$ row changes only the density. The final UCI configuration uses the 15 features with $(\lambda,\gamma)=(0,0.03)$. The final WISDM configuration uses all 24 features with $(0.25,0.01)$. Every table and plot is generated from saved predictions by repository code. The analysis and figure audit follow a documented scientific workflow \cite{kassis}.
+\textit{WISDM v1.1} \cite{kwapisz} has accelerometer data only, recorded with the phone in a front trouser pocket. Its activities include upstairs and downstairs as separate classes. An audit of its timestamps found that only 16 of its 346 label changes are continuous in time, so it cannot support transition detection.
 
-\section{Results and Analysis}
-\subsection{From motion detection to six activities}
-Figure~\ref{fig:performance} gives the central comparison. The scalar baseline reaches 37.9\% accuracy on UCI HAR and 58.1\% on WISDM. Its higher WISDM value reflects the separability of jogging and static behavior, not reliable six-class recognition. The multivariate Gaussian model adds roughly 50 points on UCI HAR and 21 points on WISDM because it retains posture, periodicity, and cross-axis dependence.
+\textit{WISDM 507} \cite{wisdm507} adds the gyroscope and has 51 subjects. Each activity was recorded as a separate session, with minutes between sessions, so it cannot support transition detection either. We keep its five whole-body activities. The other thirteen involve the hands, which a pocketed phone barely sees, and its single stairs class means it cannot test stair direction. Its phones sampled at about 20, 25, or 50~Hz despite a nominal 20~Hz, so we interpolate accelerometer and gyroscope onto a shared 20~Hz grid; one subject's files contained every session twice and were de-duplicated.
 
-\begin{figure*}[t]
-    \centering
-    \includegraphics[width=0.94\textwidth]{performance_overview.pdf}
-    \caption{Held-out six-class accuracy. The heavy-tailed density gives a small change; feature geometry and subject variation matter more. The final configuration is selected separately for each dataset using training subjects.}
-    \label{fig:performance}
-\end{figure*}
+\textit{UCI HAPT} \cite{hapt} is the continuous release of the UCI HAR experiment: 61 unbroken 50~Hz recordings from the same 30 subjects. Its labels give the start and end sample of six basic activities and six postural transitions such as sit-to-stand. It is the only dataset we have in which one activity runs directly into the next, so it carries the whole change-detection evaluation. The activity order is scripted and the setting is a lab, which limits how far its false-alarm rates generalize.
 
-Student-$t$ likelihoods change UCI HAR accuracy from 87.9\% to 88.1\% and WISDM from 78.8\% to 80.4\%. This is evidence that outliers contribute to WISDM error, but it does not explain most failures. The larger WISDM gain comes from gravity-aligned features with RDA, which reach 82.6\% accuracy and 80.7\% balanced accuracy. The same 24-feature candidate scores 87.7\% on UCI HAR, 0.2 points below the original representation. Its cross-validation gain did not transfer, so it is not used as the UCI final model.
+\section{Methods}
+\subsection{Activity recognition}
+Each recognition window is summarized by 15 accelerometer features: axis means, log variances, pairwise correlations, log jerk energies, dominant frequency, spectral entropy, and log band power. The logarithms make the strongly skewed energy features closer to symmetric, which a Gaussian model needs.
 
+Two kinds of feature are added to handle orientation. \emph{Gravity-aligned} acceleration features take the window mean as the gravity direction $\hat g=\bar a/\lVert\bar a\rVert$ and split centred acceleration into a vertical part $v_i=(a_i-\bar a)^\top\hat g$ and a horizontal remainder $h_i$. Summaries of $v_i$ and $h_i$ do not change if the phone rotates about gravity, as it can in a pocket. The gyroscope enters in one of two forms. \emph{Per-axis} gyroscope features apply the accelerometer statistics to each axis of angular velocity, so they depend on how the phone is oriented. \emph{Gravity-aligned} gyroscope features split angular velocity into rotation about gravity (turning) and the remainder (tilting, leg swing), and summarize their power, jerk, and spectrum; these are independent of the phone's rotation about gravity.
+
+Each activity $k$ is a hypothesis $\mathcal H_k:x\sim\mathcal N(\mu_k,\Sigma_k)$ for the standardized feature vector $x$. The classifier picks the activity with the largest fitted log-likelihood,
+\begin{equation}
+ \ell_k(x)=-\tfrac12\left[\log|\widehat\Sigma_k|+(x-\widehat\mu_k)^\top\widehat\Sigma_k^{-1}(x-\widehat\mu_k)\right],
+\end{equation}
+with equal priors. This is the multiple-hypothesis form of the GLRT: each class's parameters are replaced by their estimates from training subjects. The covariance is regularized by RDA, which mixes each class covariance with the pooled covariance by a weight $\lambda$ and shrinks the result toward a scaled identity by $\gamma$ \cite{friedman}.
+
+\subsection{Change detection}
+\label{sec:detect}
+Every 0.5~s we summarize the last 1~s of signal as a feature vector $z_t$. With the accelerometer alone this has five entries: the three axis means, which encode posture through the direction of gravity, and the log spread and log jerk of acceleration magnitude, which encode motion intensity. The gyroscope adds the three axis means of angular velocity, which become large while the trunk rotates, and the log RMS of its magnitude. The features are deliberately few, so that a covariance can be estimated reliably and every dimension has a physical meaning.
+
+Within the last $N$ vectors, $H_0$ says they share one mean and $H_1(k)$ says the first $k$ and last $N-k$ have different means. With a known common covariance $S$, maximizing the likelihood over the unknown means gives, on the $2\log\Lambda$ scale,
+\begin{equation}
+ g(k)=\frac{k(N-k)}{N}\,(\bar z_{1}-\bar z_{2})^\top S^{-1}(\bar z_{1}-\bar z_{2}),
+ \label{eq:glr}
+\end{equation}
+where $\bar z_1$ and $\bar z_2$ are the means before and after the split. For a scalar this is Kay's Eq.~12.11. The detector reports $G=\max_k g(k)$ over splits that leave at least 1.5~s on each side, and the maximizing $k$ as its estimate of when the change occurred. $S$ is estimated on training subjects as the pooled covariance of feature vectors around the mean of their own activity bout, with a small ridge, so the test is a plug-in GLRT. An alarm is raised when $G$ crosses a threshold upward, at most once every 4~s.
+
+Two baselines isolate what the GLR adds. The \emph{two-block} test computes the same Mahalanobis distance between two adjacent equal blocks, but with the split fixed at the middle; comparing it with the GLR measures the value of searching over $k$. The \emph{energy} test thresholds the change in mean motion intensity between adjacent blocks; comparing it with the others measures the value of posture and rotation information.
+
+The horizon $N$ (4, 6, or 10~s for the GLR; blocks of 1, 2, or 4~s for the baselines) and the threshold are chosen to maximize F1 on the training subjects and then frozen. We do not use a chi-square threshold: besides the maximization over $k$ that Kay warns about, successive horizons overlap and the features are serially correlated, so no textbook null distribution applies.
+
+\subsection{Evaluation protocol}
+No subject contributes to both training and testing in any experiment. For recognition, the feature set, $\lambda$, and $\gamma$ are chosen by balanced accuracy over three subject-disjoint folds of the training subjects, and the chosen model is scored once on the test subjects.
+
+For change detection, labels are used only for scoring. Each postural transition is one event spanning its labelled interval (median 3.6~s). Each change between two different basic activities, which we call a locomotion change (for example walking to upstairs), is one event spanning the unlabelled gap between the two activities (median 4.3~s). Other unlabelled time is ignored. An alarm is a hit if its estimated change time lies within an event widened by 2~s on each side; each event accepts one alarm, and every other alarm is a false alarm. False alarms are reported per minute of labelled basic activity. Delay is the time from event onset to the alarm.
+
+Two choices in this protocol pull in opposite directions. Counting a second alarm on an already-detected event as a false alarm is strict: it penalizes a detector for reacting twice to one transition. Defining locomotion events by the unlabelled gap is lenient: with the tolerance, the matching window is typically about 8~s wide.
+
+\section{Activity recognition}
 \begin{table}[t]
-\caption{Held-out performance, percent}
+\caption{Held-out recognition accuracy, percent}
 \label{tab:results}
 \centering
-\begin{tabular}{llrrr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llrr}
 \toprule
-Dataset & Model & Acc. & Bal. acc. & Macro F1 \\
+Dataset & Model & Acc. & Bal. acc. \\
 \midrule
-UCI & Variance & 37.9 & -- & -- \\
-UCI & Gaussian GLRT & 87.9 & 87.8 & 87.7 \\
-UCI & Student-$t$ GLRT & 88.1 & 87.9 & 87.8 \\
-UCI & Final & 87.9 & 87.8 & 87.7 \\
+UCI HAR & Variance threshold & 37.9 & -- \\
+ & Gaussian, 15 accelerometer & 87.9 & 87.8 \\
+ & Student-$t$, 15 accelerometer & 88.1 & 87.9 \\
+ & Gaussian, + per-axis gyro & \textbf{94.0} & \textbf{93.9} \\
 \midrule
-WISDM & Variance & 58.1 & -- & -- \\
-WISDM & Gaussian GLRT & 78.8 & 78.4 & 76.7 \\
-WISDM & Student-$t$ GLRT & 80.4 & 79.7 & 78.0 \\
-WISDM & Final & 82.6 & 80.7 & 78.1 \\
+WISDM v1.1 & Variance threshold & 58.1 & -- \\
+ & Gaussian, 15 accelerometer & 78.8 & 78.4 \\
+ & Student-$t$, 15 accelerometer & 80.4 & 79.7 \\
+ & Gravity-aligned + RDA & \textbf{82.6} & \textbf{80.7} \\
+\midrule
+WISDM 507 & Gaussian, 15 accelerometer & 81.6 & 81.6 \\
+ & Gravity-aligned & 88.4 & 88.4 \\
+ & Gravity-aligned + aligned gyro & \textbf{90.7} & \textbf{90.7} \\
 \bottomrule
 \end{tabular}
+\par\vspace{3pt}
+\footnotesize Bold rows were selected on training folds. WISDM 507 merges the two stair classes and is not comparable with WISDM v1.1.
 \end{table}
-
-\subsection{What the errors mean}
-Figure~\ref{fig:confusion} separates two failure modes. In UCI HAR, 36\% of sitting windows are called standing, whereas laying is identified without error. The dynamic classes exceed 86\% recall. The phone's stable waist orientation therefore carries enough information for broad posture and motion separation, but sitting and standing occupy overlapping feature regions for some participants.
-
-WISDM has a different bottleneck. Jogging recall is 95.7\%, yet upstairs recall is 47.0\%. Of the upstairs windows, 39\% are called downstairs and 14\% jogging. Walking also leaks into downstairs. These are directional and placement-sensitive errors. Gravity alignment improves the overall geometry but horizontal magnitude removes directional cues that could distinguish ascent from descent. Retaining the original axes limits this loss but does not remove it.
 
 \begin{figure*}[t]
     \centering
-    \includegraphics[width=0.93\textwidth]{confusion_matrices.pdf}
-    \caption{Row-normalized confusion matrices for the final configurations. Numbers are percentages within each true class. Static posture is the UCI bottleneck; stair direction is the WISDM bottleneck.}
+    \includegraphics[width=\textwidth]{gyro_recall_change.pdf}
+    \caption{Test recall per activity without and with gyroscope features. Left: 15 accelerometer features against the same features plus per-axis gyroscope features. Right: gravity-aligned accelerometer features against the same features plus gravity-aligned gyroscope features. On both datasets the largest gains are in the still postures.}
+    \label{fig:gyro}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.94\textwidth]{confusion_matrices.pdf}
+    \caption{Row-normalized test confusion matrices for the selected models. The remaining errors are between activities that a waist or pocket phone sees similarly: sitting and standing on UCI HAR, stair direction on WISDM v1.1, and sitting and standing on WISDM 507.}
     \label{fig:confusion}
 \end{figure*}
 
+Table~\ref{tab:results} gives held-out accuracy. A single motion feature is not enough. A threshold on acceleration variance separates moving from still windows almost perfectly on UCI HAR, but it places all six activities on one intensity axis. Sitting, standing, and lying have nearly the same intensity, as do the three kinds of walking, so they collapse onto each other. The limitation lies in the observation, not in the likelihood test applied to it.
+
+Outliers are not the main source of error. A heavy-tailed Student-$t$ density barely changes accuracy on either dataset, and training folds select a large number of degrees of freedom, close to Gaussian. The errors come from classes whose feature distributions overlap, and tail shape cannot separate overlapping classes.
+
+The classes do need their own covariances. With the 15 accelerometer features, training folds chose no pooling on UCI HAR and WISDM v1.1. Walking and lying differ not only in their mean features but in which features vary together, and a shared covariance would discard that. Some pooling was chosen for the larger feature sets, where each class covariance has more entries to estimate from the same windows, and on WISDM 507, whose subjects each contribute fewer windows.
+
+The gyroscope gives the largest gain in this study, and it improves every UCI HAR test subject. Fig.~\ref{fig:gyro} shows where the gain comes from. Upstairs and downstairs improve because climbing rotates the trunk differently from level walking. Sitting improves most, which is surprising because sitting and standing are both still. On the training data, standing windows carry about six times as much angular-velocity variance about the phone's $x$ axis as sitting windows. A likely explanation is postural sway: a standing person makes continual small balance corrections that a seated person does not need. The data are consistent with this but cannot confirm it, and sitting and standing remain the largest confusion (Fig.~\ref{fig:confusion}), so sway separates them only partly.
+
+On WISDM 507 the gain is again in the still postures, but it comes at a cost to jogging, which loses about six points of recall to walking. In a pocket, jogging and walking swing the thigh through similar rotations, so the gyroscope features make the two look more alike than the accelerometer alone did.
+
+Stair direction on WISDM v1.1 remains unsolved. With the phone in a pocket and no gyroscope, fewer than half of upstairs windows are recognized, and most errors go to downstairs. Ascending and descending move the thigh through similar cycles, and an accelerometer measures the direction of that motion only weakly. Whether a gyroscope would help is an open question, because WISDM 507, the dataset that has one, merges the two stair classes. The aggregate accuracy also hides large differences between people: under the selected WISDM v1.1 model, the best held-out subject is recognized almost perfectly and the worst barely a third of the time.
+
+\section{Phone placement and gyroscope features}
 \begin{table}[t]
-\caption{Final per-class recall, percent}
-\label{tab:recall}
+\caption{Training-fold balanced accuracy by gyroscope form, percent}
+\label{tab:placement}
 \centering
-\begin{tabular}{lrlr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrr}
 \toprule
-UCI class & Recall & WISDM class & Recall \\
+Features & UCI HAR & WISDM 507 \\
+ & (waist) & (pocket) \\
 \midrule
-Walking & 91.9 & Walking & 78.2 \\
-Upstairs & 86.2 & Jogging & 95.7 \\
-Downstairs & 92.9 & Upstairs & 47.0 \\
-Sitting & 62.5 & Downstairs & 83.6 \\
-Standing & 93.0 & Sitting & 81.1 \\
-Laying & 100 & Standing & 98.9 \\
+Accelerometer (15) & 87.8 & 85.3 \\
++ per-axis gyro (27) & \textbf{92.3} & 83.7 \\
++ aligned gyro (23) & 90.9 & 88.5 \\
+Gravity-aligned + aligned gyro (32) & 91.3 & \textbf{90.5} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Average gain versus subject variation}
-The WISDM improvement is not uniform. Figure~\ref{fig:subjects} shows paired results for the 12 test subjects. Several subjects gain substantially, while others change little or regress. One participant remains near 35\% accuracy under both models. This spread is larger than the 3.8-point average gain and prevents a claim that gravity alignment solves cross-person generalization.
+The two gyroscope datasets disagree about which gyroscope features to use (Table~\ref{tab:placement}). On UCI HAR, per-axis features are best. On WISDM 507 they make the classifier worse than using no gyroscope at all, and only the gravity-aligned form helps.
 
-\begin{figure}[t]
+Phone placement offers an explanation. A waist strap holds the phone in the same orientation for every subject, so rotation about the phone's $x$ axis means the same body motion for everyone, and a per-axis feature carries consistent information. In a pocket, the phone can sit at any rotation, so the same motion appears on different axes for different people; per-axis features then add between-subject variation that a classifier trained on other people cannot undo. Gravity-aligned features remove the rotation about gravity, which is the main freedom a pocket leaves. The accelerometer shows the same pattern: gravity-aligned acceleration features helped both WISDM datasets and had no clear effect on UCI HAR.
+
+This explanation fits all the observations, but our evidence for it is indirect. The two datasets differ in more than placement: different phones, subjects, activities, window lengths, and sampling rates. A direct test is possible with existing data. Applying a random rotation to each UCI HAR subject's accelerometer and gyroscope signals simulates a pocket while keeping everything else fixed; if placement is the cause, the advantage of per-axis features should disappear. We have not run this test.
+
+\section{Transition detection}
+\begin{table}[t]
+\caption{Transition detection on held-out HAPT subjects}
+\label{tab:detect}
+\centering
+\setlength{\tabcolsep}{3.2pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Features & Detector & Prec. & Recall & F1 & FA/min & Delay \\
+\midrule
+Acc & GLR (10 s) & 0.73 & 0.91 & 0.81 & 1.03 & 1.6 s \\
+Acc & Two-block & 0.84 & 0.81 & 0.83 & 0.47 & 1.5 s \\
+Acc & Energy & 0.68 & 0.84 & 0.75 & 1.21 & 1.4 s \\
+\midrule
+Acc + gyro & GLR (4 s) & 0.86 & 0.96 & 0.90 & 0.49 & 1.6 s \\
+Acc + gyro & Two-block & 0.86 & 0.91 & 0.88 & 0.44 & 1.3 s \\
+Acc + gyro & Energy & 0.81 & 0.56 & 0.66 & 0.40 & 0.9 s \\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}
+\footnotesize 216 test events, 72 minutes of basic activity. Thresholds and windows frozen from training subjects; baselines use 1~s blocks. Delay is the median from event onset.
+\end{table}
+
+\begin{figure*}[t]
     \centering
-    \includegraphics[width=\columnwidth]{subject_variation.pdf}
-    \caption{WISDM accuracy by held-out subject. Lines connect the same participant under the original Gaussian GLRT and the gravity-aligned RDA model. Horizontal lines show their subject means.}
-    \label{fig:subjects}
-\end{figure}
+    \includegraphics[width=\textwidth]{hapt_example_trace.pdf}
+    \caption{A held-out HAPT recording. Top: acceleration. Middle: angular-velocity magnitude. Bottom: GLR score $G$ (log scale), frozen threshold (dashed), and alarms at their estimated change times (red). Blue bands are postural transitions; grey bands are locomotion changes. Posture changes produce large, isolated peaks; during walking the score fluctuates near the threshold.}
+    \label{fig:trace}
+\end{figure*}
 
-The GLR margin remains useful even without a tuned threshold. Retaining only the half of UCI HAR windows with the largest margins yields 98.0\% accuracy; the analogous WISDM subset reaches 96.0\%. At full coverage the values return to the primary accuracies. This ordering suggests a practical reject option for applications that can defer uncertain decisions. It does not calibrate $G$ as a probability, and the rejection threshold would need an independent validation set.
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\textwidth]{hapt_operating_curves.pdf}
+    \caption{Event recall against false alarms per minute on held-out subjects as the threshold varies, with each detector's window fixed at its training choice. Dots mark the frozen thresholds. The GLR's recall falls at loose thresholds, most sharply with the 10~s horizon chosen for accelerometer features.}
+    \label{fig:curves}
+\end{figure*}
 
-\section{Discussion and Inferences}
-Three inferences follow from the experiments. First, the mathematical form of a GLRT does not make an impoverished observation informative. The variance baseline asks a motion-intensity question, so poor six-class performance is expected even though the detector itself is valid. The improvement comes from defining hypotheses over features that express the differences of interest.
+Table~\ref{tab:detect} and Fig.~\ref{fig:curves} summarize the results. Posture changes are the easy events. Once the gyroscope is included, both the GLR and the two-block test detect nearly all of them, and every detection fires before the transition has finished. Sitting down or lying down moves the direction of gravity in the phone's frame by tens of degrees and rotates the trunk, so the mean of the feature vector jumps far beyond its usual within-activity variation (Fig.~\ref{fig:trace}), and any mean-change test detects it. The detectors differ on locomotion changes, where the GLR detects 93\% and the two-block test 82\%, and on how often they raise alarms when nothing is changing.
 
-Second, distributional flexibility has diminishing returns when representation error dominates. Student-$t$ tails help WISDM slightly. Full covariance pooling on the original features is rejected by training folds, which select $\lambda=0$. In contrast, changing the coordinate system with gravity-aligned features gives a larger gain. This points to nuisance orientation and subject behavior, rather than Gaussianity alone, as the more consequential mismatch.
+Without the gyroscope, most of the GLR's spurious alarms happen while the subject is sitting, standing, or lying. People shift their weight and adjust their posture, and a small adjustment moves the gravity direction the way a real transition does, only less. What separates the two is rotation: a real transition comes with a burst of angular velocity that a slow adjustment lacks. With gyroscope features, real transitions become far more extreme relative to the within-activity covariance, the threshold chosen on training data rises, and false alarms during still activities almost disappear. The same effect explains why stand-to-lie, the transition with the most trunk rotation, goes from the worst-detected event to fully detected, and why the GLR's F1 improves for every test subject.
 
-Third, model selection must be allowed to produce different answers. The gravity candidate improves WISDM but not UCI HAR. Adopting it everywhere would turn a local success into a small UCI regression. The final system therefore shares the likelihood-ratio framework while permitting dataset-specific feature and covariance choices.
+Most of the false alarms that remain are not spurious. More than half fall inside a transition or locomotion change that already had a hit: they are second reactions to a real event, arriving after the 4~s refractory period. Nearly all the others occur during walking, where turning changes both the rotation and the motion features for a few seconds (Fig.~\ref{fig:trace}). Walking is also where the detector's model fits worst. Under the pooled covariance, walking windows scatter about 30\% more than still windows, so the common-covariance assumption of \eqref{eq:glr} fails exactly where false alarms remain. A covariance that depends on the current activity, or a test for a change in covariance, would target this.
 
-The study has four limitations. The held-out sets were inspected during earlier development, so the final results are exploratory rather than confirmatory. WISDM windows are long and non-overlapping; short activities and transition timing are outside the evaluation. Accelerometer-only features cannot recover all contextual differences between stair directions. Finally, a fixed subject split gives limited evidence about uncertainty across possible cohorts. A repeated subject-level evaluation or a new external cohort would support stronger generalization claims.
+Searching over the change point adds little. With the gyroscope, the GLR's advantage in F1 over the two-block test is small, its bootstrap interval across subjects includes zero, and at matched false-alarm rates each detector wins at some operating points (Fig.~\ref{fig:curves}). The two-block test is evaluated every 0.5~s, so as it slides over a change it tries every split position in time, and the GLR's maximization over $k$ duplicates much of this. What the GLR adds is tolerance to the length of a change: by allowing unequal segments, it responds to gradual locomotion changes that do not fit a fixed 1~s block, which is where its recall advantage lies.
 
-\section{Conclusion and Future Work}
-A six-class GLRT can be both interpretable and competitive when its hypotheses are built on informative, regularized feature distributions. The final models achieve 87.9\% accuracy on UCI HAR and 82.6\% on WISDM under subject-independent testing. The error structure matters more than the aggregate score: UCI HAR is limited by sitting versus standing, while WISDM is limited by stair direction and one difficult participant.
+The GLR's other theoretical advantage, estimating when the change happened, does not appear in practice. Its estimated change time falls inside the labelled transition less than a third of the time, against more than half for the two-block test. This follows from causal alarming. The alarm fires at the first threshold crossing, when the change has only just entered the horizon, so the maximizing split sits near the edge of the allowed range. Waiting for the full horizon to pass the change would improve the estimate at the cost of a longer delay.
 
-The next experiment should collect or adopt a dataset with continuous timestamps, diverse transitions, and event annotations. A sequential detector can then accumulate per-sample or short-block likelihood evidence, reset after decisions, and measure detection delay against false alarms. For six-class recognition, gyroscope features and a direction-preserving body frame are stronger candidates than simply adding more scalar summaries. Confidence calibration on unseen subjects would also turn the GLR margin into a defensible reject rule.
+Long horizons have a further cost. After a change, $G$ stays high for most of the horizon, so at a loose threshold the first crossing may come from noise just before a real event and start the refractory period at the wrong time. This is why the GLR's recall drops as its threshold is lowered (Fig.~\ref{fig:curves}), most sharply with the 10~s horizon that training data selected for accelerometer features. The two-block test, with its short blocks, degrades least.
+
+The energy test is the weakest with either feature set. A posture change can leave motion intensity almost unchanged, and adding gyroscope energy makes it worse at locomotion changes, since walking and climbing stairs involve similar amounts of rotation.
+
+\section{Threats to validity}
+\textit{Scripted recordings.} HAPT follows a fixed activity order in a lab. Free-living data contain more varied movement between activities, so false-alarm rates in daily use are likely higher than ours.
+
+\textit{Metric choices.} Our false-alarm count includes repeat alarms on real events, which makes the detectors look worse at avoiding spurious alarms than they are, while the wide locomotion events make those changes easier to hit. With nine test subjects, per-subject confidence intervals are wide. The accelerometer-only detection results shifted by about 0.02 in F1 when the grid of candidate thresholds was widened, so differences of that size between those detectors should not be interpreted.
+
+\textit{Model assumptions.} The detector assumes independent Gaussian feature vectors with a covariance shared by all activities. Successive vectors overlap by half a window, and walking violates the shared covariance. Thresholds were calibrated empirically for this reason, but a detector with calibrated false-alarm probabilities would need a model of this dependence.
+
+\section{Conclusion}
+A Gaussian likelihood classifier performs well on activity recognition once its features capture posture, rhythm, and rotation. Gyroscope features give the largest gain, and which form helps depends on how the phone is worn: per-axis for a fixed mount, gravity-aligned for a pocket.
+
+The same lesson holds for change detection. A mean-shift GLR with a small, interpretable feature vector detects activity transitions in continuous recordings well, but its success depends more on what it observes than on the likelihood machinery. Adding the gyroscope lets it distinguish a real transition from a slow posture adjustment, which removes most false alarms during still activities. Searching over the change point helps only with gradual changes, and in causal use it neither locates changes more accurately nor behaves as robustly at loose thresholds as a fixed-split test. For an application that needs a predictable false-alarm rate, the simpler test is a reasonable choice.
+
+\section*{Contributions and AI Usage Declaration}
+\textit{Contributions.} Shaikh Haris Jamal led the literature review. Snehil Sanjog led the methodology, including the detector and classifier formulations. Jay Daulatkar led the experiments and their evaluation. Deepak Pandey led the writing of the report. These roles were not strictly divided: all four authors contributed to every part of the project according to their ability and availability.
+
+\textit{AI usage.} AI tools were used to generate code and to check the validity of the code, and to help with formatting changes in the report and slides. All major decisions about the problem, methods, experiments, and interpretation were made by the authors, who take full responsibility for the content and outputs of this work.
 
 \balance
-\begin{thebibliography}{12}
+\begin{thebibliography}{15}
 
 \bibitem{kay}
 S. M. Kay, \emph{Fundamentals of Statistical Signal Processing, Volume II: Detection Theory}. Upper Saddle River, NJ, USA: Prentice Hall, 1998.
+
+\bibitem{xie}
+Y. Xie and D. Siegmund, ``Sequential multi-sensor change-point detection,'' \emph{Ann. Statist.}, vol. 41, no. 2, pp. 670--692, 2013, doi: 10.1214/13-AOS1094.
+
+\bibitem{chen}
+Y. Chen, T. Wang, and R. J. Samworth, ``High-dimensional, multiscale online changepoint detection,'' \emph{J. R. Stat. Soc. B}, vol. 84, no. 1, pp. 234--266, 2022.
 
 \bibitem{anguita}
 D. Anguita, A. Ghio, L. Oneto, X. Parra, and J. L. Reyes-Ortiz, ``A public domain dataset for human activity recognition using smartphones,'' in \emph{Proc. ESANN}, 2013, pp. 437--442.
@@ -240,8 +314,17 @@ D. Anguita, A. Ghio, L. Oneto, X. Parra, and J. L. Reyes-Ortiz, ``A public domai
 \bibitem{uci}
 J. L. Reyes-Ortiz, D. Anguita, A. Ghio, L. Oneto, and X. Parra, ``Human Activity Recognition Using Smartphones,'' UCI Machine Learning Repository, 2012, doi: 10.24432/C54S4K.
 
+\bibitem{hapt}
+J. L. Reyes-Ortiz, D. Anguita, L. Oneto, and X. Parra, ``Smartphone-Based Recognition of Human Activities and Postural Transitions,'' UCI Machine Learning Repository, 2015, doi: 10.24432/C54G7M.
+
+\bibitem{reyes2016}
+J. L. Reyes-Ortiz, L. Oneto, A. Sam\`a, X. Parra, and D. Anguita, ``Transition-aware human activity recognition using smartphones,'' \emph{Neurocomputing}, vol. 171, pp. 754--767, 2016, doi: 10.1016/j.neucom.2015.07.085.
+
 \bibitem{kwapisz}
 J. R. Kwapisz, G. M. Weiss, and S. A. Moore, ``Activity recognition using cell phone accelerometers,'' \emph{SIGKDD Explor.}, vol. 12, no. 2, pp. 74--82, 2011, doi: 10.1145/1964897.1964918.
+
+\bibitem{wisdm507}
+G. M. Weiss, ``WISDM Smartphone and Smartwatch Activity and Biometrics Dataset,'' UCI Machine Learning Repository, 2019, doi: 10.24432/C5HK59.
 
 \bibitem{friedman}
 J. H. Friedman, ``Regularized discriminant analysis,'' \emph{J. Amer. Stat. Assoc.}, vol. 84, no. 405, pp. 165--175, 1989, doi: 10.1080/01621459.1989.10478752.
@@ -252,14 +335,14 @@ C. Liu and D. B. Rubin, ``ML estimation of the $t$ distribution using EM and its
 \bibitem{guo}
 H. Guo, L. Chen, G. Chen, and M. Lv, ``Smartphone-based activity recognition independent of device orientation and placement,'' \emph{Int. J. Commun. Syst.}, vol. 29, no. 16, pp. 2403--2415, 2016, doi: 10.1002/dac.3010.
 
-\bibitem{xie}
-Y. Xie and D. Siegmund, ``Sequential multi-sensor change-point detection,'' \emph{Ann. Statist.}, vol. 41, no. 2, pp. 670--692, 2013, doi: 10.1214/13-AOS1094.
+\bibitem{ronao}
+C. A. Ronao and S.-B. Cho, ``Human activity recognition with smartphone sensors using deep learning neural networks,'' \emph{Expert Syst. Appl.}, vol. 59, pp. 235--244, 2016, doi: 10.1016/j.eswa.2016.04.032.
 
-\bibitem{chen}
-Y. Chen, T. Wang, and R. J. Samworth, ``High-dimensional, multiscale online changepoint detection,'' \emph{J. R. Stat. Soc. B}, vol. 84, no. 1, pp. 234--266, 2022.
+\bibitem{ignatov}
+A. Ignatov, ``Real-time human activity recognition from accelerometer data using convolutional neural networks,'' \emph{Appl. Soft Comput.}, vol. 62, pp. 915--922, 2018, doi: 10.1016/j.asoc.2017.09.027.
 
-\bibitem{kassis}
-T. Kassis, V. Agarwal, Y. He, D. Patel, and A. M. Brueckner, ``Scientific Agent Skills: A library of procedural knowledge for research agents,'' arXiv:2609.00065, 2026, doi: 10.48550/arXiv.2609.00065.
+\bibitem{xia}
+K. Xia, J. Huang, and H. Wang, ``LSTM-CNN architecture for human activity recognition,'' \emph{IEEE Access}, vol. 8, pp. 56855--56866, 2020, doi: 10.1109/ACCESS.2020.2982225.
 
 \end{thebibliography}
 

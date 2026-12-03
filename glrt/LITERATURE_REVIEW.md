@@ -73,11 +73,10 @@ training folds; held-out labels were not used to choose features or parameters.
    ([Annals of Statistics](https://doi.org/10.1214/13-AOS1094)); Chen, Wang, and
    Samworth aggregate likelihood-ratio evidence across coordinates and scales
    for online Gaussian mean changes
-   ([primary preprint](https://arxiv.org/abs/2003.03668)). These are principled
-   future directions for `continuous_transition_glrt.py`, but the existing UCI
-   HAR windows must not be stitched into a fake continuous stream and WISDM's
-   recording gaps prevent a broad transition benchmark. No extra dataset was
-   added to evade that limitation.
+   ([primary preprint](https://arxiv.org/abs/2003.03668)). The packaged UCI HAR
+   windows cannot be stitched into a continuous stream and WISDM's recording
+   gaps prevent a transition benchmark; transition detection was later
+   evaluated on continuous UCI HAPT recordings (`analysis/hapt_transitions/`).
 
 ## Questions tested
 
@@ -142,9 +141,3 @@ python3 analysis/evaluate_rda_glrt.py --dataset all
 python3 analysis/evaluate_gravity_features.py --dataset all
 python3 -m unittest discover -s tests -v
 ```
-
-The research-design and statistical workflow used the local Scientific Agent
-Skills procedures. Reference: Kassis, T., Agarwal, V., He, Y., Patel, D., &
-Brueckner, A. M. (2026). *Scientific Agent Skills: A Library of Procedural
-Knowledge for Research Agents*. arXiv:2609.00065.
-https://doi.org/10.48550/arXiv.2609.00065

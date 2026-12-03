@@ -1,0 +1,642 @@
+{
+  "protocol": {
+    "tolerance_s": 2.0,
+    "refractory_s": 4.0,
+    "feature_window_s": 1.0,
+    "hop_s": 0.5,
+    "minimum_segment_s": 1.5,
+    "ridge": 0.001,
+    "test_users": [
+      2,
+      4,
+      9,
+      10,
+      12,
+      13,
+      18,
+      20,
+      24
+    ],
+    "selection": "window length and threshold maximize pooled training F1"
+  },
+  "event_counts": {
+    "train": {
+      "postural": 250,
+      "locomotion": 257,
+      "stable_minutes": 177.33866666666665
+    },
+    "test": {
+      "postural": 108,
+      "locomotion": 108,
+      "stable_minutes": 72.13
+    }
+  },
+  "detectors": [
+    {
+      "feature_set": "accel",
+      "detector": "glr",
+      "window_s": 10.0,
+      "threshold": 58.612363331828384,
+      "train": {
+        "threshold": 58.612363331828384,
+        "precision": 0.7815533980582524,
+        "recall": 0.9526627218934911,
+        "f1": 0.8586666666666666,
+        "false_alarms_per_min": 0.7612553005924633,
+        "hits": 483,
+        "false_alarms": 135,
+        "events": 507
+      },
+      "test": {
+        "threshold": 58.612363331828384,
+        "precision": 0.725925925925926,
+        "recall": 0.9074074074074074,
+        "f1": 0.8065843621399178,
+        "false_alarms_per_min": 1.0259254124497437,
+        "hits": 196,
+        "false_alarms": 74,
+        "events": 216
+      },
+      "test_details": {
+        "recall_by_kind": {
+          "postural": 0.8425925925925926,
+          "locomotion": 0.9722222222222222
+        },
+        "recall_by_transition": {
+          "LIE_TO_SIT": 0.9444444444444444,
+          "LIE_TO_STAND": 1.0,
+          "SIT_TO_LIE": 0.8333333333333334,
+          "SIT_TO_STAND": 0.9444444444444444,
+          "STAND_TO_LIE": 0.4444444444444444,
+          "STAND_TO_SIT": 0.8888888888888888,
+          "locomotion": 0.9722222222222222
+        },
+        "delay_s_median": 1.5500000000000114,
+        "delay_s_mean": 2.045510204081628,
+        "delay_s_quartiles": [
+          1.240000000000002,
+          2.0049999999999955
+        ],
+        "early_detections": 3,
+        "user_f1": {
+          "2": 0.7999999999999999,
+          "4": 0.8076923076923077,
+          "9": 0.816326530612245,
+          "10": 0.7368421052631579,
+          "12": 0.8363636363636364,
+          "13": 0.7924528301886793,
+          "18": 0.888888888888889,
+          "20": 0.75,
+          "24": 0.8363636363636364
+        }
+      },
+      "test_at_train_budget": {
+        "0.25": {
+          "threshold": 315.3778984812925,
+          "precision": 0.8872180451127819,
+          "recall": 0.5462962962962963,
+          "f1": 0.6762177650429799,
+          "false_alarms_per_min": 0.20795785387494803,
+          "hits": 118,
+          "false_alarms": 15,
+          "events": 216
+        },
+        "0.5": {
+          "threshold": 180.34329881713975,
+          "precision": 0.8191489361702128,
+          "recall": 0.7129629629629629,
+          "f1": 0.7623762376237623,
+          "false_alarms_per_min": 0.4713711354498822,
+          "hits": 154,
+          "false_alarms": 34,
+          "events": 216
+        },
+        "1.0": {
+          "threshold": 26.494478951830462,
+          "precision": 0.658273381294964,
+          "recall": 0.8472222222222222,
+          "f1": 0.7408906882591093,
+          "false_alarms_per_min": 1.3170664078746708,
+          "hits": 183,
+          "false_alarms": 95,
+          "events": 216
+        },
+        "2.0": {
+          "threshold": 10.685888764061634,
+          "precision": 0.5057471264367817,
+          "recall": 0.6111111111111112,
+          "f1": 0.5534591194968554,
+          "false_alarms_per_min": 1.788437543324553,
+          "hits": 132,
+          "false_alarms": 129,
+          "events": 216
+        }
+      }
+    },
+    {
+      "feature_set": "accel",
+      "detector": "two_block",
+      "window_s": 1.0,
+      "threshold": 6.001431762553517,
+      "train": {
+        "threshold": 6.001431762553517,
+        "precision": 0.8,
+        "recall": 0.8441814595660749,
+        "f1": 0.8214971209213052,
+        "false_alarms_per_min": 0.6033653123214339,
+        "hits": 428,
+        "false_alarms": 107,
+        "events": 507
+      },
+      "test": {
+        "threshold": 6.001431762553517,
+        "precision": 0.8380952380952381,
+        "recall": 0.8148148148148148,
+        "f1": 0.8262910798122066,
+        "false_alarms_per_min": 0.4713711354498822,
+        "hits": 176,
+        "false_alarms": 34,
+        "events": 216
+      },
+      "test_details": {
+        "recall_by_kind": {
+          "postural": 0.9907407407407407,
+          "locomotion": 0.6388888888888888
+        },
+        "recall_by_transition": {
+          "LIE_TO_SIT": 1.0,
+          "LIE_TO_STAND": 1.0,
+          "SIT_TO_LIE": 1.0,
+          "SIT_TO_STAND": 1.0,
+          "STAND_TO_LIE": 1.0,
+          "STAND_TO_SIT": 0.9444444444444444,
+          "locomotion": 0.6388888888888888
+        },
+        "delay_s_median": 1.539999999999992,
+        "delay_s_mean": 2.567499999999996,
+        "delay_s_quartiles": [
+          1.1549999999999976,
+          2.2499999999999787
+        ],
+        "early_detections": 7,
+        "user_f1": {
+          "2": 0.8363636363636364,
+          "4": 0.9361702127659574,
+          "9": 0.7727272727272727,
+          "10": 0.7999999999999999,
+          "12": 0.851063829787234,
+          "13": 0.8181818181818182,
+          "18": 0.8627450980392156,
+          "20": 0.7692307692307692,
+          "24": 0.7804878048780487
+        }
+      },
+      "test_at_train_budget": {
+        "0.25": {
+          "threshold": 7.245882332479397,
+          "precision": 0.9172413793103448,
+          "recall": 0.6157407407407407,
+          "f1": 0.7368421052631577,
+          "false_alarms_per_min": 0.1663662830999584,
+          "hits": 133,
+          "false_alarms": 12,
+          "events": 216
+        },
+        "0.5": {
+          "threshold": 6.502663965631127,
+          "precision": 0.8707865168539326,
+          "recall": 0.7175925925925926,
+          "f1": 0.7868020304568528,
+          "false_alarms_per_min": 0.3188687092749203,
+          "hits": 155,
+          "false_alarms": 23,
+          "events": 216
+        },
+        "1.0": {
+          "threshold": 5.411583464194516,
+          "precision": 0.7628458498023716,
+          "recall": 0.8935185185185185,
+          "f1": 0.8230277185501066,
+          "false_alarms_per_min": 0.8318314154997921,
+          "hits": 193,
+          "false_alarms": 60,
+          "events": 216
+        },
+        "2.0": {
+          "threshold": 4.486106843351961,
+          "precision": 0.6484848484848484,
+          "recall": 0.9907407407407407,
+          "f1": 0.7838827838827838,
+          "false_alarms_per_min": 1.608207403299598,
+          "hits": 214,
+          "false_alarms": 116,
+          "events": 216
+        }
+      }
+    },
+    {
+      "feature_set": "accel",
+      "detector": "energy",
+      "window_s": 1.0,
+      "threshold": 3.7229632789117693,
+      "train": {
+        "threshold": 3.7229632789117693,
+        "precision": 0.68125,
+        "recall": 0.8599605522682445,
+        "f1": 0.7602441150828249,
+        "false_alarms_per_min": 1.1503413431175,
+        "hits": 436,
+        "false_alarms": 204,
+        "events": 507
+      },
+      "test": {
+        "threshold": 3.7229632789117693,
+        "precision": 0.6753731343283582,
+        "recall": 0.8379629629629629,
+        "f1": 0.7479338842975206,
+        "false_alarms_per_min": 1.2061555524746985,
+        "hits": 181,
+        "false_alarms": 87,
+        "events": 216
+      },
+      "test_details": {
+        "recall_by_kind": {
+          "postural": 0.8425925925925926,
+          "locomotion": 0.8333333333333334
+        },
+        "recall_by_transition": {
+          "LIE_TO_SIT": 0.6666666666666666,
+          "LIE_TO_STAND": 0.8333333333333334,
+          "SIT_TO_LIE": 0.8333333333333334,
+          "SIT_TO_STAND": 1.0,
+          "STAND_TO_LIE": 0.7777777777777778,
+          "STAND_TO_SIT": 0.9444444444444444,
+          "locomotion": 0.8333333333333334
+        },
+        "delay_s_median": 1.3799999999999955,
+        "delay_s_mean": 2.5018784530386706,
+        "delay_s_quartiles": [
+          0.8599999999999852,
+          2.780000000000001
+        ],
+        "early_detections": 11,
+        "user_f1": {
+          "2": 0.6865671641791045,
+          "4": 0.8400000000000001,
+          "9": 0.8518518518518519,
+          "10": 0.7407407407407408,
+          "12": 0.8799999999999999,
+          "13": 0.6530612244897959,
+          "18": 0.6666666666666667,
+          "20": 0.625,
+          "24": 0.8076923076923077
+        }
+      },
+      "test_at_train_budget": {
+        "0.25": {
+          "threshold": 5.630416974851356,
+          "precision": 0.8977272727272727,
+          "recall": 0.36574074074074076,
+          "f1": 0.5197368421052632,
+          "false_alarms_per_min": 0.12477471232496881,
+          "hits": 79,
+          "false_alarms": 9,
+          "events": 216
+        },
+        "0.5": {
+          "threshold": 4.88257127457755,
+          "precision": 0.7837837837837838,
+          "recall": 0.5370370370370371,
+          "f1": 0.6373626373626374,
+          "false_alarms_per_min": 0.4436434215998891,
+          "hits": 116,
+          "false_alarms": 32,
+          "events": 216
+        },
+        "1.0": {
+          "threshold": 3.901600958893856,
+          "precision": 0.6867469879518072,
+          "recall": 0.7916666666666666,
+          "f1": 0.7354838709677419,
+          "false_alarms_per_min": 1.0813808401497298,
+          "hits": 171,
+          "false_alarms": 78,
+          "events": 216
+        },
+        "2.0": {
+          "threshold": 2.8915783660428924,
+          "precision": 0.5835694050991501,
+          "recall": 0.9537037037037037,
+          "f1": 0.7240773286467487,
+          "false_alarms_per_min": 2.0379869679744904,
+          "hits": 206,
+          "false_alarms": 147,
+          "events": 216
+        }
+      }
+    },
+    {
+      "feature_set": "accel_gyro",
+      "detector": "glr",
+      "window_s": 4.0,
+      "threshold": 178.6392909115565,
+      "train": {
+        "threshold": 178.6392909115565,
+        "precision": 0.8421955403087479,
+        "recall": 0.9684418145956607,
+        "f1": 0.9009174311926605,
+        "false_alarms_per_min": 0.5187813900333824,
+        "hits": 491,
+        "false_alarms": 92,
+        "events": 507
+      },
+      "test": {
+        "threshold": 178.6392909115565,
+        "precision": 0.8553719008264463,
+        "recall": 0.9583333333333334,
+        "f1": 0.9039301310043669,
+        "false_alarms_per_min": 0.4852349923748787,
+        "hits": 207,
+        "false_alarms": 35,
+        "events": 216
+      },
+      "test_details": {
+        "recall_by_kind": {
+          "postural": 0.9907407407407407,
+          "locomotion": 0.9259259259259259
+        },
+        "recall_by_transition": {
+          "LIE_TO_SIT": 1.0,
+          "LIE_TO_STAND": 1.0,
+          "SIT_TO_LIE": 1.0,
+          "SIT_TO_STAND": 1.0,
+          "STAND_TO_LIE": 1.0,
+          "STAND_TO_SIT": 0.9444444444444444,
+          "locomotion": 0.9259259259259259
+        },
+        "delay_s_median": 1.579999999999984,
+        "delay_s_mean": 1.981352657004827,
+        "delay_s_quartiles": [
+          1.2400000000000055,
+          2.1200000000000045
+        ],
+        "early_detections": 1,
+        "user_f1": {
+          "2": 0.9387755102040817,
+          "4": 0.8727272727272727,
+          "9": 0.9056603773584906,
+          "10": 0.9600000000000001,
+          "12": 0.888888888888889,
+          "13": 0.923076923076923,
+          "18": 0.8936170212765957,
+          "20": 0.8679245283018867,
+          "24": 0.888888888888889
+        }
+      },
+      "test_at_train_budget": {
+        "0.25": {
+          "threshold": 248.00412148530484,
+          "precision": 0.918918918918919,
+          "recall": 0.7870370370370371,
+          "f1": 0.8478802992518704,
+          "false_alarms_per_min": 0.20795785387494803,
+          "hits": 170,
+          "false_alarms": 15,
+          "events": 216
+        },
+        "0.5": {
+          "threshold": 185.80343699608548,
+          "precision": 0.8619246861924686,
+          "recall": 0.9537037037037037,
+          "f1": 0.9054945054945055,
+          "false_alarms_per_min": 0.45750727852488565,
+          "hits": 206,
+          "false_alarms": 33,
+          "events": 216
+        },
+        "1.0": {
+          "threshold": 105.28364299885956,
+          "precision": 0.7291666666666666,
+          "recall": 0.9722222222222222,
+          "f1": 0.8333333333333333,
+          "false_alarms_per_min": 1.0813808401497298,
+          "hits": 210,
+          "false_alarms": 78,
+          "events": 216
+        },
+        "2.0": {
+          "threshold": 62.139108685877666,
+          "precision": 0.5457142857142857,
+          "recall": 0.8842592592592593,
+          "f1": 0.6749116607773852,
+          "false_alarms_per_min": 2.204353251074449,
+          "hits": 191,
+          "false_alarms": 159,
+          "events": 216
+        }
+      }
+    },
+    {
+      "feature_set": "accel_gyro",
+      "detector": "two_block",
+      "window_s": 1.0,
+      "threshold": 9.407818396543382,
+      "train": {
+        "threshold": 9.407818396543382,
+        "precision": 0.8602150537634409,
+        "recall": 0.9467455621301775,
+        "f1": 0.9014084507042253,
+        "false_alarms_per_min": 0.4398363958978677,
+        "hits": 480,
+        "false_alarms": 78,
+        "events": 507
+      },
+      "test": {
+        "threshold": 9.407818396543382,
+        "precision": 0.8596491228070176,
+        "recall": 0.9074074074074074,
+        "f1": 0.8828828828828829,
+        "false_alarms_per_min": 0.4436434215998891,
+        "hits": 196,
+        "false_alarms": 32,
+        "events": 216
+      },
+      "test_details": {
+        "recall_by_kind": {
+          "postural": 0.9907407407407407,
+          "locomotion": 0.8240740740740741
+        },
+        "recall_by_transition": {
+          "LIE_TO_SIT": 1.0,
+          "LIE_TO_STAND": 1.0,
+          "SIT_TO_LIE": 1.0,
+          "SIT_TO_STAND": 1.0,
+          "STAND_TO_LIE": 1.0,
+          "STAND_TO_SIT": 0.9444444444444444,
+          "locomotion": 0.8240740740740741
+        },
+        "delay_s_median": 1.3499999999999943,
+        "delay_s_mean": 1.4929591836734657,
+        "delay_s_quartiles": [
+          1.0399999999999974,
+          1.759999999999991
+        ],
+        "early_detections": 2,
+        "user_f1": {
+          "2": 0.9387755102040817,
+          "4": 0.8571428571428571,
+          "9": 0.923076923076923,
+          "10": 0.9199999999999999,
+          "12": 0.8372093023255814,
+          "13": 0.9019607843137256,
+          "18": 0.7692307692307693,
+          "20": 0.8363636363636364,
+          "24": 0.9387755102040817
+        }
+      },
+      "test_at_train_budget": {
+        "0.25": {
+          "threshold": 10.460401055691934,
+          "precision": 0.9095477386934674,
+          "recall": 0.8379629629629629,
+          "f1": 0.872289156626506,
+          "false_alarms_per_min": 0.24954942464993762,
+          "hits": 181,
+          "false_alarms": 18,
+          "events": 216
+        },
+        "0.5": {
+          "threshold": 9.407818396543382,
+          "precision": 0.8596491228070176,
+          "recall": 0.9074074074074074,
+          "f1": 0.8828828828828829,
+          "false_alarms_per_min": 0.4436434215998891,
+          "hits": 196,
+          "false_alarms": 32,
+          "events": 216
+        },
+        "1.0": {
+          "threshold": 7.948942515329048,
+          "precision": 0.7725631768953068,
+          "recall": 0.9907407407407407,
+          "f1": 0.8681541582150101,
+          "false_alarms_per_min": 0.8734229862747817,
+          "hits": 214,
+          "false_alarms": 63,
+          "events": 216
+        },
+        "2.0": {
+          "threshold": 6.483590604560922,
+          "precision": 0.5757575757575758,
+          "recall": 0.9675925925925926,
+          "f1": 0.7219343696027635,
+          "false_alarms_per_min": 2.135033966449466,
+          "hits": 209,
+          "false_alarms": 154,
+          "events": 216
+        }
+      }
+    },
+    {
+      "feature_set": "accel_gyro",
+      "detector": "energy",
+      "window_s": 1.0,
+      "threshold": 3.7820735780476222,
+      "train": {
+        "threshold": 3.7820735780476222,
+        "precision": 0.7721822541966427,
+        "recall": 0.6351084812623274,
+        "f1": 0.696969696969697,
+        "false_alarms_per_min": 0.5356981744909927,
+        "hits": 322,
+        "false_alarms": 95,
+        "events": 507
+      },
+      "test": {
+        "threshold": 3.7820735780476222,
+        "precision": 0.8079470198675497,
+        "recall": 0.5648148148148148,
+        "f1": 0.664850136239782,
+        "false_alarms_per_min": 0.4020518508248995,
+        "hits": 122,
+        "false_alarms": 29,
+        "events": 216
+      },
+      "test_details": {
+        "recall_by_kind": {
+          "postural": 0.7962962962962963,
+          "locomotion": 0.3333333333333333
+        },
+        "recall_by_transition": {
+          "LIE_TO_SIT": 0.6666666666666666,
+          "LIE_TO_STAND": 0.6666666666666666,
+          "SIT_TO_LIE": 0.8888888888888888,
+          "SIT_TO_STAND": 1.0,
+          "STAND_TO_LIE": 0.7222222222222222,
+          "STAND_TO_SIT": 0.8333333333333334,
+          "locomotion": 0.3333333333333333
+        },
+        "delay_s_median": 0.899999999999995,
+        "delay_s_mean": 2.2075409836065547,
+        "delay_s_quartiles": [
+          0.6599999999999966,
+          1.9299999999999926
+        ],
+        "early_detections": 8,
+        "user_f1": {
+          "2": 0.6938775510204083,
+          "4": 0.7000000000000001,
+          "9": 0.5945945945945945,
+          "10": 0.6829268292682927,
+          "12": 0.7179487179487181,
+          "13": 0.5714285714285715,
+          "18": 0.6818181818181818,
+          "20": 0.6486486486486487,
+          "24": 0.6842105263157894
+        }
+      },
+      "test_at_train_budget": {
+        "0.25": {
+          "threshold": 4.317278633414071,
+          "precision": 0.8461538461538461,
+          "recall": 0.4583333333333333,
+          "f1": 0.5945945945945945,
+          "false_alarms_per_min": 0.24954942464993762,
+          "hits": 99,
+          "false_alarms": 18,
+          "events": 216
+        },
+        "0.5": {
+          "threshold": 4.000134594389576,
+          "precision": 0.8345864661654135,
+          "recall": 0.5138888888888888,
+          "f1": 0.6361031518624641,
+          "false_alarms_per_min": 0.30500485234992375,
+          "hits": 111,
+          "false_alarms": 22,
+          "events": 216
+        },
+        "1.0": {
+          "threshold": 3.354579066197387,
+          "precision": 0.7291666666666666,
+          "recall": 0.6481481481481481,
+          "f1": 0.6862745098039215,
+          "false_alarms_per_min": 0.7209205600998199,
+          "hits": 140,
+          "false_alarms": 52,
+          "events": 216
+        },
+        "2.0": {
+          "threshold": 2.264581379038866,
+          "precision": 0.5609756097560976,
+          "recall": 0.8518518518518519,
+          "f1": 0.6764705882352942,
+          "false_alarms_per_min": 1.996395397199501,
+          "hits": 184,
+          "false_alarms": 144,
+          "events": 216
+        }
+      }
+    }
+  ]
+}

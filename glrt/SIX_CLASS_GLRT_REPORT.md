@@ -194,9 +194,3 @@ This remains a plug-in Gaussian GLRT: finite feature vectors within a class are
 only approximately Gaussian, and supplied/constructed windows—not subjects—are
 the prediction units. The reported held-out metrics, rather than asymptotic
 likelihood-ratio theory, are the evidence for classification performance.
-
-## Methodological tooling reference
-
-Kassis, T., Agarwal, V., He, Y., Patel, D., & Brueckner, A. M. (2026).
-*Scientific Agent Skills: A Library of Procedural Knowledge for Research
-Agents*. arXiv:2609.00065. https://doi.org/10.48550/arXiv.2609.00065
